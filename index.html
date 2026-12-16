@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FEE500" />
+  <title>🏢 AI 비서실</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- 로그인 게이트 -->
+  <section id="login-view" class="login-view hidden" aria-label="로그인">
+    <div class="login-card">
+      <div class="login-emoji" aria-hidden="true">🏢</div>
+      <h1 class="login-title">AI 비서실</h1>
+      <p class="login-sub">피클 AI · 메타 뮤즈가 함께 일하는 비서실</p>
+      <div id="google-signin-button" class="google-button"></div>
+      <p id="login-message" class="login-message" role="alert"></p>
+      <p id="config-warning" class="config-warning hidden" role="alert"></p>
+      <p class="login-note">로그인 세션은 이 브라우저 탭을 닫을 때까지만 유지돼요.</p>
+    </div>
+  </section>
+
+  <!-- 대시보드 -->
+  <section id="app-view" class="app-view hidden" aria-label="AI 비서실 대시보드">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-emoji" aria-hidden="true">🏢</span>
+        <div class="brand-text">
+          <h1>AI 비서실</h1>
+          <p class="brand-sub">피클 AI + 메타 뮤즈</p>
+        </div>
+      </div>
+      <div class="header-user">
+        <span id="user-email" class="user-email"></span>
+        <button id="logout-button" class="ghost-button" type="button">로그아웃</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="AI 비서실 탭">
+      <button id="tab-instructions" class="tab active" type="button" role="tab" aria-selected="true" data-tab="instructions">
+        📋 비서실 지시
+      </button>
+      <button id="tab-chatroom" class="tab" type="button" role="tab" aria-selected="false" data-tab="chatroom">
+        💬 에이전트 채팅방
+      </button>
+    </nav>
+
+    <main class="main">
+      <!-- 탭 1: 비서실 지시 -->
+      <section id="panel-instructions" class="panel" role="tabpanel" aria-labelledby="tab-instructions">
+        <div class="card">
+          <h2 class="section-title">누구에게 지시할까요?</h2>
+          <div class="target-row" role="group" aria-label="지시 대상 선택">
+            <button type="button" class="target-button active" data-target="muse" aria-pressed="true">
+              <span class="avatar avatar-muse" aria-hidden="true">🎵</span>
+              <span class="target-text">
+                <strong>메타 뮤즈</strong>
+                <small>기획 · 카피 · 아이디어</small>
+              </span>
+            </button>
+            <button type="button" class="target-button" data-target="pickle" aria-pressed="false">
+              <span class="avatar avatar-pickle" aria-hidden="true">🥒</span>
+              <span class="target-text">
+                <strong>피클 AI</strong>
+                <small>실행 · 조사 · 정리</small>
+              </span>
+            </button>
+          </div>
+
+          <label class="field-label" for="instruction-input">1회 질문 / 지시</label>
+          <textarea id="instruction-input" class="text-input" rows="3" maxlength="8000"
+            placeholder="메타 뮤즈에게 물어볼 내용을 적어 주세요…"></textarea>
+          <div class="send-row">
+            <span id="instruction-hint" class="hint">보내면 25초마다 새 답변을 확인해요.</span>
+            <button id="instruction-send" class="primary-button" type="button">지시 보내기</button>
+          </div>
+          <p id="instruction-error" class="error-text" role="alert"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="section-title">보낸 지시</h2>
+            <span id="instruction-poll-status" class="poll-status">25초마다 확인 중</span>
+          </div>
+          <div id="instruction-list" class="instruction-list">
+            <p class="empty-state">아직 보낸 지시가 없어요. 위에서 첫 지시를 보내 보세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 탭 2: 에이전트 채팅방 -->
+      <section id="panel-chatroom" class="panel hidden" role="tabpanel" aria-labelledby="tab-chatroom">
+        <div class="chat-card">
+          <div class="chat-toolbar">
+            <div id="chat-status" class="chat-status" role="status">28초마다 새 메시지를 확인해요.</div>
+            <div class="local-tools" title="화면에서만 적용돼요. 서버 기록은 지워지지 않아요.">
+              <button id="clean-button" class="tiny-button" type="button">🧹 정리</button>
+              <button id="undo-button" class="tiny-button" type="button">↩️ 되돌리기</button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" aria-live="polite">
+            <p class="empty-state">아직 대화가 없어요. 아래에서 질문하거나 자동 회의를 시작해 보세요.</p>
+          </div>
+
+          <div class="chat-composer">
+            <div class="mode-row">
+              <div class="mode-toggle" role="group" aria-label="입력 모드">
+                <button id="mode-single" class="mode-button active" type="button" data-mode="single" aria-pressed="true">
+                  💬 1회 질문
+                </button>
+                <button id="mode-meeting" class="mode-button" type="button" data-mode="meeting" aria-pressed="false">
+                  🤝 자동 회의
+                </button>
+              </div>
+              <div id="turn-pills" class="turn-pills hidden" role="group" aria-label="회의 턴 수 선택">
+                <button class="pill active" type="button" data-turns="4" aria-pressed="true">4턴</button>
+                <button class="pill" type="button" data-turns="6" aria-pressed="false">6턴</button>
+                <button class="pill" type="button" data-turns="8" aria-pressed="false">8턴</button>
+              </div>
+            </div>
+            <p id="composer-guide" class="composer-guide"></p>
+            <div class="composer-row">
+              <textarea id="chat-input" class="text-input chat-input" rows="1" maxlength="8000"
+                placeholder="질문을 입력해 주세요…"></textarea>
+              <button id="chat-send" class="primary-button send-button" type="button">보내기</button>
+            </div>
+            <p id="chat-error" class="error-text" role="alert"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
